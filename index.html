@@ -139,6 +139,7 @@ table.anuncios tfoot td{font-weight:800;border-bottom:0;border-top:2px solid var
 .cod{font-size:.8rem;color:var(--mudo);font-weight:500}
 .selo{display:inline-block;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .selo.ar{background:var(--ok-bg);color:var(--ok)}.selo.pausa{background:var(--pausa-bg);color:var(--pausa)}.selo.fim{background:var(--fim-bg);color:var(--fim)}
+.ad-datas{display:block;margin-top:4px;font-size:.76rem;line-height:1.3;color:var(--mudo);white-space:nowrap}
 .melhor{display:inline-block;margin-left:8px;font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--lima);color:var(--sobre-lima);vertical-align:middle;white-space:nowrap}
 .gasto-cel{min-width:130px}
 .gasto-cel .mini{height:5px;border-radius:3px;background:var(--trilho);margin-top:6px;overflow:hidden}
@@ -543,9 +544,11 @@ body.trancado .wrap{display:none}
     $('passos').innerHTML = lista.map(function (p) { return '<div class="passo"><div class="n">' + num(p.n) + '</div><div class="t">' + p.t + '</div>' + (p.p ? '<div class="p">' + p.p + '</div>' : '') + '</div>'; }).join('');
   }
   function foto(a) { return a.miniatura ? '<img class="foto" src="' + esc(a.miniatura) + '" alt="" width="48" height="48" loading="lazy" decoding="async">' : '<span class="foto"></span>'; }
+  function quando(iso) { return dm(iso) + ' ' + iso.slice(11, 16); }
+  function datas(a) { var t = []; if (a.criada) t.push('Criada ' + quando(a.criada)); if (a.parada) t.push('Pausada ' + quando(a.parada)); return t.length ? '<small class="ad-datas">' + t.join('<br>') + '</small>' : ''; }
   function rank(a) { return a.noAr ? 0 : a.status === 'Pausada' ? 1 : 2; }
   function tabela() {
-    var todos = V.anuncios.map(function (a) { return { chave: a.ad.chave, nome: a.ad.nome, codigo: a.ad.codigo, status: a.ad.status, noAr: a.ad.noAr, miniatura: a.ad.miniatura, gasto: a.gasto, cliques: a.cliques, cadastros: a.cadastros, custo: a.custo }; });
+    var todos = V.anuncios.map(function (a) { return { chave: a.ad.chave, nome: a.ad.nome, codigo: a.ad.codigo, status: a.ad.status, noAr: a.ad.noAr, criada: a.ad.criada, parada: a.ad.parada, miniatura: a.ad.miniatura, gasto: a.gasto, cliques: a.cliques, cadastros: a.cadastros, custo: a.custo }; });
     var melhores = V.melhores;
     var fora = todos.filter(function (a) { return !a.noAr; }).length, ar = todos.length - fora;
     $('filtros').innerHTML = [['todos', 'Todos (' + todos.length + ')'], ['ar', 'No ar (' + ar + ')'], ['fora', 'Fora do ar (' + fora + ')']].map(function (f) { return '<button class="chip" type="button" data-f="' + f[0] + '" aria-pressed="' + (sit === f[0]) + '">' + f[1] + '</button>'; }).join('');
@@ -563,8 +566,8 @@ body.trancado .wrap{display:none}
     var h = '<thead><tr>' + cab.map(function (c) { return '<th scope="col"' + (c[2] && ordem.col === c[0] ? ' aria-sort="' + (ordem.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + (c[2] ? '<button type="button" data-o="' + c[0] + '">' + c[1] + '</button>' : c[1]) + '</th>'; }).join('') + '</tr></thead><tbody>';
     vis.forEach(function (a) {
       var selo = a.noAr ? '<span class="selo ar">No ar</span>' : a.status === 'Pausada' ? '<span class="selo pausa">Pausada</span>' : '<span class="selo fim">' + esc(a.status) + '</span>';
-      h += '<tr><td><div class="ad-cel">' + foto(a) + '<div><button class="nome-btn" type="button" data-solo="' + esc(a.chave) + '" title="Ver só este anúncio">' + esc(a.nome) + '</button>' + (melhores.indexOf(a.chave) > -1 ? '<span class="melhor">melhor custo</span>' : '') + '<div class="selo-m">' + selo + '</div></div></div></td>'
-        + '<td class="situ">' + selo + '</td>'
+      h += '<tr><td><div class="ad-cel">' + foto(a) + '<div><button class="nome-btn" type="button" data-solo="' + esc(a.chave) + '" title="Ver só este anúncio">' + esc(a.nome) + '</button>' + (melhores.indexOf(a.chave) > -1 ? '<span class="melhor">melhor custo</span>' : '') + '<div class="selo-m">' + selo + datas(a) + '</div></div></div></td>'
+        + '<td class="situ">' + selo + datas(a) + '</td>'
         + '<td class="gasto-cel" data-r="Gasto"><b>' + brl(a.gasto) + '</b><div class="mini"><i style="width:' + Math.max(2, a.gasto / maxG * 100).toFixed(1) + '%"></i></div></td>'
         + '<td data-r="Cliques">' + num(a.cliques) + '</td><td data-r="Cadastros"><b>' + num(a.cadastros) + '</b></td>'
         + '<td data-r="Custo por cadastro" class="custo">' + (a.custo != null ? brl(a.custo) : '<span class="vazio">–</span>') + '</td></tr>';
